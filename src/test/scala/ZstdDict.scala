@@ -1087,4 +1087,22 @@ class ZstdDictSpec extends AnyFlatSpec {
       assert(Zstd.isError(heapDictResult))
     }
   }
+
+  "ZstdDictCompress" should "reject an empty direct dictionary buffer" in {
+    val empty = ByteBuffer.allocateDirect(0)
+    intercept[IllegalArgumentException] { new ZstdDictCompress(empty, 1) }
+    intercept[IllegalArgumentException] { new ZstdDictCompress(empty, 1, true) }
+    val drained = ByteBuffer.allocateDirect(16)
+    drained.position(16)
+    intercept[IllegalArgumentException] { new ZstdDictCompress(drained, 1) }
+  }
+
+  "ZstdDictDecompress" should "reject an empty direct dictionary buffer" in {
+    val empty = ByteBuffer.allocateDirect(0)
+    intercept[IllegalArgumentException] { new ZstdDictDecompress(empty) }
+    intercept[IllegalArgumentException] { new ZstdDictDecompress(empty, true) }
+    val drained = ByteBuffer.allocateDirect(16)
+    drained.position(16)
+    intercept[IllegalArgumentException] { new ZstdDictDecompress(drained) }
+  }
 }
